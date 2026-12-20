@@ -1,5 +1,30 @@
 const upstreamUrl = "https://api.api-ninjas.com/v1/dadjokes";
 
+export async function fetchJoke(apiKey, fetchImpl = fetch) {
+  let joke = null;
+  try {
+    const response = await fetchImpl(upstreamUrl, {
+      headers: { "X-Api-Key": apiKey, Accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (response.ok) {
+      const payload = await response.json();
+      if (Array.isArray(payload)) {
+        const entry = payload.find(
+          (item) =>
+            typeof item?.joke === "string" &&
+            item.joke.trim().length > 0 &&
+            item.joke.length <= 2000,
+        );
+        joke = entry?.joke.trim() ?? null;
+      }
+    }
+  } catch {
+    // Missing data, network errors, and timeouts all select the local fallback.
+  }
+  return joke;
+}
+
 // One successful joke per UTC day and server process. No credentials reach React.
 export function createDadJokeHandler({
   apiKey,
@@ -10,27 +35,7 @@ export function createDadJokeHandler({
   let pending = null;
 
   async function loadJoke(day) {
-    let joke = null;
-    try {
-      const response = await fetchImpl(upstreamUrl, {
-        headers: { "X-Api-Key": apiKey, Accept: "application/json" },
-        signal: AbortSignal.timeout(5000),
-      });
-      if (response.ok) {
-        const payload = await response.json();
-        if (Array.isArray(payload)) {
-          const entry = payload.find(
-            (item) =>
-              typeof item?.joke === "string" &&
-              item.joke.trim().length > 0 &&
-              item.joke.length <= 2000,
-          );
-          joke = entry?.joke.trim() ?? null;
-        }
-      }
-    } catch {
-      // Missing data, network errors, and timeouts all select the local fallback.
-    }
+    const joke = await fetchJoke(apiKey, fetchImpl);
     cached = { day, joke, retryAt: now() + 60_000 };
     return joke;
   }

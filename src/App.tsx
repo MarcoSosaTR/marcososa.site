@@ -50,10 +50,16 @@ export default function App() {
   useEffect(() => {
     if (admin) return;
     let active = true;
+    let allowFallback = !loaded;
+    let refreshing = false;
     function refresh() {
-      loadContent().then(value => {
+      if (refreshing) return;
+      refreshing = true;
+      loadContent(allowFallback).then(value => {
+        allowFallback = false;
         if (active) { setEdition(value); setError(''); }
-      }).catch(reason => { if (active) setError(reason.message); });
+      }).catch(reason => { if (active) setError(reason.message); })
+        .finally(() => { refreshing = false; });
     }
     refresh();
     window.addEventListener('focus', refresh);

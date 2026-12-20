@@ -250,6 +250,8 @@
   "Sign in to edit this edition.": "Inicia sesión para editar esta edición.",
   "Too many attempts. Try again in a minute.": "Demasiados intentos. Vuelve a intentarlo en un minuto.",
   "The editor is locked. Configure ADMIN_PASSWORD and restart the server.": "El editor está bloqueado. Configura ADMIN_PASSWORD y reinicia el servidor.",
+  "The editor is locked. Configure DB and ADMIN_PASSWORD.": "El editor está bloqueado. Configura DB y ADMIN_PASSWORD.",
+  "The server is temporarily unavailable.": "El servidor no está disponible temporalmente.",
   "The editor needs the Dev Gazette server. The static portfolio is read-only.": "El editor requiere el servidor de Dev Gazette. El portafolio estático es de solo lectura.",
   "Could not sign in.": "No se pudo iniciar sesión.",
   "Could not sign out. Try again.": "No se pudo cerrar la sesión. Vuelve a intentarlo.",

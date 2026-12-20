@@ -2,23 +2,43 @@
 
 Marco Sosa’s editorial developer portfolio, built with React, TypeScript, Vite, and Tailwind CSS 4.
 
-## Development
+## Run locally
 
-```sh
-npm install
-npm run dev
-```
+Use Node 22.19 or newer (Pages builds use 22.23.4) and `npm ci`. Copy `.env.example` to `.env` if you need local secrets. Keep both credentials server-side and out of Git.
 
-## Production
+| Command | Runtime | Saved editions |
+| --- | --- | --- |
+| `npm run dev` | Vite and Node middleware | `data/content.json` |
+| `npm run dev:pages` | Built site and Pages Functions in Wrangler | Local D1 under `.wrangler/state` |
+| `npm run build` then `npm start` | Standalone Node server at `127.0.0.1:3000` | `data/content.json` or `CONTENT_FILE` |
 
-```sh
-npm run build
-npm start
-```
+These stores are independent. Use **Export JSON** and **Import JSON** to move an edition between them. The local Pages command builds the app, applies local migrations, then starts Wrangler. Rebuild after changing the front end. Wrangler also accepts a private `.dev.vars` file for local Pages secrets.
 
-The production output is in `dist/`.
+## Deploy marcososa.site on Cloudflare Pages
 
-To serve the built site, the content editor API, and the dad-joke API with Node.js 22+, run `npm start` after building. Set a private `ADMIN_PASSWORD` in `.env` or your hosting environment before publishing. Set `HOST=0.0.0.0` when your hosting environment requires listening on all interfaces; the local default is `127.0.0.1:3000`.
+The Git-integrated Pages project builds the SPA and automatically compiles `functions/api/[[path]].js`. Only `/api/*` invokes Functions, as specified in `public/_routes.json`. The [SPA fallback](https://developers.cloudflare.com/pages/configuration/serving-pages/) serves old portfolio URLs so React can restore the matching section or article. Keep the deployment root free of a top-level `404.html`.
+
+1. Confirm the existing project points to this repository, with production branch `main`, root at the repository root, build command `npm run build` and output directory `dist`. Use the current Pages build image and a Functions compatibility date of 2026-12-01 or newer. The local Wrangler config only supplies the local D1 binding.
+2. In the intended account, create a D1 database named `marcososa-portfolio` and apply [the initial schema](migrations/0001_gazette.sql) once. From an authenticated checkout, the commands below perform both steps. Skip creation for an existing database and check its schema before applying any SQL.
+
+   ```sh
+   npx wrangler d1 create marcososa-portfolio
+   npx wrangler d1 execute marcososa-portfolio --remote --file=migrations/0001_gazette.sql
+   ```
+
+3. In **Workers & Pages → project → Settings → Bindings**, [bind the production D1 database](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases) as `DB`. Under **Variables and Secrets**, set a strong, unique encrypted `ADMIN_PASSWORD`. Add the optional encrypted `API_NINJAS_KEY` for English jokes. Leave previews unbound and read-only, or give them a separate database and secrets. Never share the production binding with previews.
+4. Deploy a preview before releasing `main`. Check `/`, `/resume`, `/technical-notes`, both languages and the résumé download. With a disposable preview database, sign in at `/#admin`, publish a test edit, reload, then sign out. Check that `/api/admin/content` returns 401 after sign-out. An unconfigured editor returns 403.
+5. Once ready, push `main` to trigger the production build. Verify the custom domain, `/api/content` and editor login. Binding and secret changes require a new deployment. Deploying only the contents of `dist/` leaves the editor unavailable.
+
+### Content, quotas and recovery
+
+The tracked starter edition is public. It matches the saved DevGazette edition at import, so no data import is needed. With an empty database, the first save creates the first D1 edition. Future deploys preserve saved edits. Each publish validates the same JSON used by the editor, checks the revision atomically and retains the latest two saved editions. A stale draft gets HTTP 409. Session digests, failed sign-ins and the daily joke use separate tables in that database.
+
+- [Pages static traffic](https://developers.cloudflare.com/pages/functions/pricing/) is unlimited when it bypasses Functions. [Workers Free](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests daily across the account and 10 ms CPU per invocation. An English visit normally makes two API requests, one for content and one for the joke. Tab focus, hourly joke refreshes and editing also consume requests.
+- [D1 Free](https://developers.cloudflare.com/d1/platform/pricing/) includes 5 million rows read and 100,000 rows written daily. Ordinary page views read at most one edition and one cached joke. The editor caps the serialized document at 1,999,000 bytes to leave room for metadata within the [D1 row limit](https://developers.cloudflare.com/d1/platform/limits/). Keep images in static assets.
+- Without a database, the site shows the bundled edition and locks editing. If the API is unavailable on first load, the browser can display that same public snapshot, which may be older than published edits. Never put private information in the starter JSON.
+- **Content recovery** — Keep private exports before significant changes. Import a saved export and publish to restore it. If needed, retrieve the previous JSON from D1 with `SELECT document FROM editions ORDER BY id DESC LIMIT 1 OFFSET 1`. Before two saves exist, the original edition is in Git.
+- **Code rollback** — Restore the previous Pages deployment for immediate recovery. The original portfolio is preserved on `legacy-portfolio` at `965557a`. To restore that code in Git, start with a clean `main`, run `git restore --source=legacy-portfolio --staged --worktree -- :/`, review the change and commit it. This leaves D1 intact.
 
 ## English and Spanish
 
@@ -34,17 +54,15 @@ The framed joke feature lives in `src/components/DadJoke.tsx`; its TanStack Quer
 
 API Ninjas requires an `X-Api-Key` header. Copy `.env.example` to `.env`, set `API_NINJAS_KEY` to your key, and restart the server. Keep this server-only name: do not use a `VITE_` prefix, which would expose the key to browsers.
 
-The browser requests `/api/dad-joke`; `server/dad-joke.mjs` calls the fixed API Ninjas endpoint and returns only the joke. It caches one successful joke per UTC day per server process, coalesces concurrent requests, and briefly caches failures. A restart or separate server instance can select a different joke. TanStack Query caches the result in the browser, avoids focus refetching, and checks for a new edition hourly while the page is active.
+The browser requests `/api/dad-joke`. Both runtimes use the same API Ninjas client. Pages stores one successful joke per UTC day in D1 and allows one provider attempt per minute on failure. Node caches the joke per process. TanStack Query caches the result in the browser, avoids focus refetching, and checks for a new edition hourly while the page is active.
 
 Missing keys, empty data, invalid responses, network errors, and timeouts display the supplied seagull/bagel joke. The fallback is also visible during loading. No API key is required to run the portfolio locally.
 
-Both `npm run dev` and `npm run preview` include the API middleware. Production uses `npm start`; uploading only `dist/` to static hosting will show the fallback unless that host also provides the `/api/dad-joke` route. Configure the same server-side environment variable when deploying the Node server.
-
 Run `npm run test:server` to verify authentication forwarding, daily caching, request coalescing, and provider failure handling. API reference: [API Ninjas Dad Jokes](https://api-ninjas.com/api/dadjokes).
 
-## Content editor (no database)
+## Content editor
 
-Set `ADMIN_PASSWORD` in your private `.env` file and restart the app. Open `/#admin` or use **Edit edition** in the footer, then sign in. The default edition uses one Senior Web Application Developer profile. It presents React and TypeScript as the main specialty, includes backend and data experience, and lists applied AI under ongoing training.
+Configure `ADMIN_PASSWORD` for your chosen runtime as described above. Open `/#admin` or use **Edit edition** in the footer, then sign in. The default edition uses one Senior Web Application Developer profile. It presents React and TypeScript as the main specialty, includes backend and data experience, and lists applied AI under ongoing training.
 
 1. Edit the current profile directly and click **Save & publish**. Profile selection appears only when you duplicate a profile or import a document with several profiles. In that case, select **Use this profile** before publishing to switch editions.
 2. Use **Profile & masthead** to edit the name, contact details, edition label, technologies, specialty, and byline.
@@ -58,7 +76,7 @@ The **Courses** tab edits a shared list that appears just below the navigation o
 
 The list is saved in the top-level `courses` array. Older JSON files without this field still load. To add the initial courses to an existing deployment, copy just the `courses` array from `public/content/default.json` into the exported server JSON, then import and publish the updated file.
 
-### Where the data lives
+### Standalone Node storage
 
 - `public/content/default.json`: versioned starting content, used until the first save.
 - `data/content.json`: current saved content (gitignored), created on the first save. Saves use a temporary file and atomic replacement.
@@ -70,9 +88,9 @@ Use **one Node server process with a writable persistent disk**. Upload `dist/`,
 
 ### Editor access
 
-Set a unique `ADMIN_PASSWORD` on each server, including local development. Leave it unset to disable the editor. Never use a `VITE_` prefix. Use HTTPS outside localhost and preserve the public Host header when proxying to Node. Restarting the server clears sessions and picks up password changes.
+Set a unique `ADMIN_PASSWORD` on each server, including local development. Leave it unset to disable the editor. Never use a `VITE_` prefix. Use HTTPS outside localhost and preserve the public Host header when proxying to Node. Restarting Node clears local sessions. On Pages, changing the password and redeploying invalidates existing sessions.
 
-Sign-in creates a random eight-hour session. The server stores it in memory and the browser uses an HttpOnly, SameSite=Strict cookie. Five failed attempts from the same address trigger a temporary limit. **Sign out** revokes the session. If a session expires on save, sign in again in the same tab to keep your draft.
+Sign-in creates a random eight-hour session. Pages stores a digest in D1 and Node keeps local sessions in memory. The browser uses an HttpOnly, SameSite=Strict cookie with Secure on HTTPS. Five failed attempts from the same address trigger a temporary limit. **Sign out** revokes the session. If a session expires on save, sign in again in the same tab to keep your draft.
 
 The public API returns only visible sections from the active profile. Reading the full saved document and publishing require a session. Keep backups and runtime JSON outside the public directory. The bundled starter file in `public/content/default.json` is always public. Static hosting can display that edition but cannot run the password-protected editor.
 
@@ -86,7 +104,7 @@ The work history combines Marco’s résumé and OCC profile. The contact dialog
 
 The portfolio features Flash-Wash, the Module Federation case study and the Todo refactor. The apps keep their original deployments. The Flash-Wash image is a screenshot of the local booking demo. The original portfolio source supplied the article text and code examples. The Todo example uses the task's initial completion state on the first toggle.
 
-Use **Article slug** to create a shareable `/#article/<slug>` link. Slugs are unique within a profile and only work when the story is visible in the active edition. The Node app handles the old project and case study indexes, the Module Federation detail page, `/resume` and all three old technical note anchors. Keep the existing slugs to preserve those links.
+Use **Article slug** to create a shareable `/#article/<slug>` link. Slugs are unique within a profile and only work when the story is visible in the active edition. The app handles the old project and case study indexes, the Module Federation detail page, `/resume` and all three old technical note anchors. Keep the existing slugs to preserve those links.
 
 The editor supports headings, paragraphs, bullet points, code snippets, project status and a choice of interactive demo. Multiple snippets under one heading appear as switchable examples. The Todo demo loads six JSONPlaceholder tasks and keeps checkbox overrides locally. It provides a sample list if the service is unavailable.
 
@@ -116,12 +134,16 @@ Tailwind CSS 4 is connected through `@tailwindcss/vite` in `vite.config.ts` and 
 
 See the official [Vite integration](https://tailwindcss.com/docs/installation/using-vite) and [custom styles guidance](https://tailwindcss.com/docs/adding-custom-styles).
 
-## Browser checks
+## Tests
 
 ```sh
+npm run test:pages
+npm run test:server
 npx playwright install chromium
 npm test
 ```
+
+`npm run test:pages` compiles the Pages Function and checks it in Miniflare against an isolated D1 database.
 
 `npm test` builds the production output first, then checks both the Vite app and an isolated Node production server. When running Playwright directly, run `npm run build` first. Production tests use a temporary content file and never alter your live edition.
 

@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
   const dadJoke = createDadJokeHandler({ apiKey: env.API_NINJAS_KEY });
   const content = createContentHandler({ file: env.CONTENT_FILE || undefined, password: env.ADMIN_PASSWORD });
   return {
-    server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/data/content*.json*'] } },
+    server: { fs: { deny: ['.env', '.env.*', '.dev.vars*', '*.{crt,pem}', '**/.git/**', '**/.wrangler/**', '**/data/content*.json*'] } },
     plugins: [
       react(),
       tailwindcss(),

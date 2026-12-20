@@ -1,5 +1,15 @@
 import { test, expect } from "@playwright/test";
 
+test("the starter portfolio is readable if the API quota is exhausted", async ({ page }) => {
+  await page.route("**/api/content", route => route.fulfill({ status: 429 }));
+  await page.goto("/resume");
+  await expect(page.getByRole("heading", { name: "Thomson Reuters" })).toBeVisible();
+  await page.route("**/api/admin/content", route => route.fulfill({ status: 503 }));
+  await page.goto("/#admin");
+  await expect(page.getByRole("alert")).toContainText("read-only");
+  await expect(page.getByLabel("Admin password")).toHaveCount(0);
+});
+
 test("alternate portrait loads before hover and swaps without a new request", async ({
   page,
 }) => {

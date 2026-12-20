@@ -3,7 +3,7 @@ import { dirname } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createAdminGuard } from './admin.mjs';
-import { validateContent } from '../shared/content-schema.mjs';
+import { maxContentBytes, publicEdition, validateContent } from '../shared/content-schema.mjs';
 
 const defaultFile = new URL('../public/content/default.json', import.meta.url);
 const runtimeFile = new URL('../data/content.json', import.meta.url);
@@ -28,9 +28,7 @@ export function createContentHandler({ file = runtimeFile, defaults = defaultFil
     try {
       if (path === '/api/content' && request.method === 'GET') {
         const { document } = await read();
-        const profile = document.profiles.find(item => item.id === document.activeProfileId);
-        const visible = { ...profile, sections: profile.sections.filter(item => item.enabled) };
-        return send(200, { document: { version: 1, activeProfileId: profile.id, courses: document.courses, profiles: [visible] } });
+        return send(200, { document: publicEdition(document) });
       }
       if (!await authorize(request, response, path, send)) return;
       if (path === '/api/admin/content' && request.method === 'GET') {
@@ -42,7 +40,7 @@ export function createContentHandler({ file = runtimeFile, defaults = defaultFil
       const chunks = [];
       for await (const chunk of request) {
         size += chunk.length;
-        if (size > 2_000_000) return send(413, { error: 'Content must be smaller than 2 MB.' });
+        if (size > maxContentBytes) return send(413, { error: 'Content must be smaller than 2 MB.' });
         chunks.push(chunk);
       }
       let document;

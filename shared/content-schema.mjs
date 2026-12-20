@@ -1,3 +1,12 @@
+// Reserve space for revision metadata within the 2,000,000 byte D1 row limit.
+export const maxContentBytes = 1_999_000;
+
+export function publicEdition(document) {
+  const profile = document.profiles.find(item => item.id === document.activeProfileId);
+  const visible = { ...profile, sections: profile.sections.filter(item => item.enabled) };
+  return { version: 1, activeProfileId: profile.id, courses: document.courses, profiles: [visible] };
+}
+
 // Shared by the editor and the API: imported JSON is always treated as untrusted data.
 export function validateContent(value) {
   const fail = (path, message) => { throw new Error(`${path}: ${message}`); };

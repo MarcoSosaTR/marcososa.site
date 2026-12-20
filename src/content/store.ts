@@ -1,17 +1,21 @@
-import { validateContent } from '../../shared/content-schema.mjs';
+import { maxContentBytes, publicEdition, validateContent } from '../../shared/content-schema.mjs';
 import type { ContentDocument } from '../types/content';
 
 export type ContentSnapshot = { document: ContentDocument; revision: string };
 
-export async function loadContent(): Promise<ContentDocument> {
-  const response = await fetch('/api/content', { cache: 'no-store' });
-  if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
-    return validateContent((await response.json()).document);
+export async function loadContent(allowFallback: boolean): Promise<ContentDocument> {
+  try {
+    const response = await fetch('/api/content', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
+      return validateContent((await response.json()).document);
+    }
+    if (!response.ok && ![404, 405].includes(response.status)) throw new Error('Could not load the published edition.');
+  } catch (error) {
+    if (!allowFallback) throw error;
   }
-  if (!response.ok && ![404, 405].includes(response.status)) throw new Error('Could not load the published edition.');
   const fallback = await fetch('/content/default.json', { cache: 'no-store' });
   if (!fallback.ok) throw new Error('The default edition could not be loaded.');
-  return validateContent(await fallback.json());
+  return publicEdition(validateContent(await fallback.json()));
 }
 
 export class SessionExpired extends Error {}
@@ -45,7 +49,7 @@ export async function loadEditor(): Promise<ContentSnapshot> {
 export async function saveContent(snapshot: ContentSnapshot, document: ContentDocument): Promise<ContentSnapshot> {
   validateContent(document);
   const serialized = JSON.stringify(document);
-  if (new TextEncoder().encode(serialized).length > 2_000_000) throw new Error('Content must be smaller than 2 MB.');
+  if (new TextEncoder().encode(serialized).length > maxContentBytes) throw new Error('Content must be smaller than 2 MB.');
   const result = await editorRequest('/api/content', {
     method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': snapshot.revision },
     body: serialized,
