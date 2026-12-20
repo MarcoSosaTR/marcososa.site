@@ -1,0 +1,96 @@
+dialog.long-story { max-width: 800px; }
+.story-bar { position: sticky; top: -30px; padding-top: 30px; margin-top: -30px; background: #eeecdf; z-index: 1; }
+.dialog-content { overflow-wrap: anywhere; }
+.story-links, .demo-actions, .sample-labels, .demo-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
+.story-links { margin-top: 20px; }
+.story-links a, .demo-actions button { font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; color: #82332a; }
+.story-links a:last-child { margin-left: auto; }
+.article-body h3 { font: 700 23px/1.2 var(--font-display); letter-spacing: -.5px; }
+.story-chapter { margin-top: 28px; }
+.story-chapter ul { margin: 14px 0 0 20px; list-style: square; font-size: 14px; line-height: 1.7; }
+.story-chapter li { margin-top: 6px; padding-left: 4px; }
+.story-chapter li::marker { color: #963b32; }
+.code-samples { margin: 18px 0; background: #222a28; color: #f7f1df; }
+.sample-labels { border-bottom: 1px solid #ffffff32; padding: 0 16px; font: 12px var(--font-mono); }
+.sample-labels span { margin-left: auto; color: #bfccc0; font-size: 10px; text-transform: uppercase; }
+.sample-labels button, .sample-labels strong { padding: 12px 0; color: #c9d2ce; text-align: left; }
+.sample-labels button[aria-pressed=true] { color: #ffda95; box-shadow: inset 0 -2px #ffda95; }
+.code-samples pre { padding: 16px; overflow: auto; max-height: 48dvh; font: 12px/1.7 var(--font-mono); tab-size: 2; }
+.code-samples pre:focus-visible { outline: 2px solid #963b32; }
+.code-samples .hljs-keyword, .code-samples .hljs-tag { color: #f3ad99; }
+.code-samples .hljs-string, .code-samples .hljs-literal { color: #b2deb3; }
+.code-samples .hljs-title, .code-samples .hljs-attr { color: #ffda95; }
+.code-samples .hljs-comment { color: #a4b9b2; }
+.todo-demo { margin: 24px 0; border: 1px solid #a5a793; border-top: 4px double #30372e; background: #f8f6eb; padding: clamp(14px, 3vw, 24px); }
+.demo-heading { justify-content: space-between; }
+.demo-heading span, .todo-demo [role=status] { font: 11px/1.6 var(--font-mono); color: #39615a; }
+.todo-demo [role=status] { margin: 12px 0; }
+.todo-demo label { display: flex; align-items: center; gap: 12px; cursor: pointer; border-top: 1px solid #d6d3c2; padding: 10px 0; font-size: 14px; }
+.todo-demo input { accent-color: #39615a; height: 17px; width: 17px; flex-shrink: 0; }
+.todo-demo input:checked + span { text-decoration: line-through; color: #626353; }
+.demo-actions { margin-top: 16px; }
+.demo-actions button:disabled { opacity: .5; cursor: default; }
+.content-loading { color: #eeecdf; }
+.preview-wrap:has(.project-preview img) .main-event { top: -8px; left: 42%; }
+.experience { margin-bottom: 36px; }
+.experience .section-heading { margin-bottom: 0; flex-wrap: wrap; }
+.experience .section-heading button, .career-toggle { font: 600 13px var(--font-sans); color: #814036; }
+.experience ol > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(240px, 34%) 1fr;
+  gap: 24px;
+  padding: 22px 0 22px 30px;
+  border-bottom: 1px solid #c2beaa;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.experience ol > li::before, .experience ol > li::after { content: ''; position: absolute; }
+.experience ol > li::before { left: 6px; height: 100%; border-left: 1px solid #b9b5a3; }
+.experience ol > li::after {
+  top: 29px; left: 1px; width: 11px; height: 11px; border-radius: 50%;
+  border: 2px solid #935044; background: #eeecdf;
+}
+.experience ol > li:first-child::after { background: #935044; }
+.job-period { font: 11px var(--font-mono); text-transform: uppercase; color: var(--color-accent); }
+.experience h3 { margin: 3px 0; font: 700 23px/1.18 var(--font-display); letter-spacing: -.6px; }
+.job-role { font-size: 13px; color: #55574b; }
+.experience .tag { font-size: 10px; }
+.experience ol > li > div:last-child > ul { margin-top: 10px; }
+.career-toggle { padding: 14px 0; }
+.career-toggle span { margin-right: 10px; }
+.education { padding: 14px 16px; font-size: 13px; background: #5456350c; border-block: 1px solid #c2beaa; }
+.education strong { margin-right: 12px; }
+.gazette-grid .newspaper-story { max-width: 900px; margin: auto; }
+.gazette-grid .newspaper-copy p { font-size: 16px; }
+.contact-links a:last-child { margin-left: 0; }
+@media (max-width: 760px) {
+  .experience ol > li { grid-template-columns: minmax(0, 1fr); gap: 9px; padding-left: 23px; font-size: 14px; }
+  .experience h3 { font-size: 21px; }
+  .experience .section-heading h2 { font-size: 20px; }
+  .education strong { display: block; }
+}
+.story-chapter .code-samples pre { overscroll-behavior-x: contain; }
+@media (max-width: 760px) {
+  .story-bar { top: -22px; margin-top: -22px; padding-top: 22px; }
+  .sample-labels { gap: 0 12px; }
+  .story-links a:last-child { margin-left: 0; }
+  .dialog-content h2 { font-size: 27px; }
+}
+@media (min-width: 761px) {
+  .project-grid > .project-card:first-child:nth-last-child(odd):has(.project-preview img) {
+    grid-column: 1 / -1; display: grid; grid-template-columns: 1.05fr 1fr; column-gap: 28px; align-content: center;
+  }
+  .project-grid > .project-card:first-child:nth-last-child(odd):has(.project-preview img) .preview-wrap { grid-row: 1 / 6; align-self: center; }
+  .project-grid:has(> :first-child:nth-last-child(odd) .project-preview img) > :nth-child(even),
+  .report-grid:has(> :first-child:nth-last-child(odd)) > :nth-child(even),
+  .notes-grid:has(> :first-child:nth-last-child(4)) > :nth-child(2) { border-left: 0; padding-left: 0; }
+  .report-grid > .report-card:first-child:nth-last-child(odd) h3 { max-width: none; }
+  .report-grid > .report-card:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  .notes-grid > .code-note:first-child:nth-last-child(4) { grid-column: 1 / -1; }
+  .notes-grid:has(> :first-child:nth-last-child(5)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .notes-grid:has(> :first-child:nth-last-child(5)) > .code-note { grid-column: span 2; }
+  .notes-grid:has(> :first-child:nth-last-child(5)) > .code-note:nth-child(-n+2) { grid-column: span 3; }
+  .notes-grid:has(> :first-child:nth-last-child(5)) > .code-note:nth-child(3) { border-left: 0; padding-left: 0; }
+}

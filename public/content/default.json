@@ -1,0 +1,637 @@
+{
+  "version": 1,
+  "activeProfileId": "web-developer",
+  "courses": [
+    {
+      "title": "Artificial Intelligence Fundamentals",
+      "issuer": "IBM",
+      "issued": "2026-12",
+      "logo": "/content/ibm.jpg",
+      "issuerUrl": "https://www.linkedin.com/company/1009/",
+      "url": "https://www.credly.com/badges/faa45392-fe00-4611-a9bd-79879b51bce2/linked_in_profile"
+    },
+    {
+      "title": "Claude Academy: AI capabilities and limitations",
+      "issuer": "Anthropic",
+      "issued": "2026-11",
+      "logo": "/content/anthropic.jpg",
+      "issuerUrl": "https://www.linkedin.com/company/74126343/",
+      "credentialId": "e59cda93137002c1694da1c2ac3148a8",
+      "url": "https://academy.claude.com/verify/e59cda93137002c1694da1c2ac3148a8"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "web-developer",
+      "name": "Senior Web Application Developer",
+      "identity": {
+        "name": "Marco Sosa",
+        "email": "marcososarosales@gmail.com",
+        "phone": "(+52)55-11931316",
+        "edition": "THE WEB DEVELOPMENT EDITION",
+        "technologies": "REACT · TYPESCRIPT · JAVASCRIPT",
+        "specialty": "PHP · SYMFONY · SQL",
+        "description": "Web applications, APIs and engineering notes.",
+        "caption": "SENIOR WEB APPLICATION DEVELOPER"
+      },
+      "sections": [
+        {
+          "id": "about",
+          "type": "introduction",
+          "title": "The developer",
+          "subtitle": "FIELD NOTES",
+          "enabled": true,
+          "headline": "The Greeks knew it. The Carthaginians knew it. Never deploy on Friday",
+          "paragraphs": [
+            {
+              "id": "background",
+              "dropCap": true,
+              "content": [
+                {
+                  "text": "I’m "
+                },
+                {
+                  "text": "Marco Sosa",
+                  "bold": true
+                },
+                {
+                  "text": ", a senior web application developer with over 15 years of experience building, maintaining and modernizing enterprise applications and web platforms."
+                }
+              ]
+            },
+            {
+              "id": "specialty",
+              "content": [
+                {
+                  "text": "I specialize in frontend development with React, TypeScript, JavaScript, HTML5 and CSS3. On the backend, I’ve worked with PHP, Symfony, REST APIs and relational databases."
+                }
+              ]
+            },
+            {
+              "id": "experience",
+              "content": [
+                {
+                  "text": "I work with component-based architectures, manage application state and integrate services. I’ve written automated tests and maintained production systems as part of international teams that use Agile methods."
+                }
+              ]
+            },
+            {
+              "id": "learning",
+              "content": [
+                {
+                  "text": "I’m learning how to apply artificial intelligence to software development. I’ve earned credentials from IBM and Anthropic and am currently studying large language models (LLMs), Python, LangChain and AI agent development."
+                }
+              ]
+            },
+            {
+              "id": "approach",
+              "content": [
+                {
+                  "text": "I value technical quality and continuous learning. I use sound development practices to solve problems and build software that’s easy to maintain."
+                }
+              ]
+            }
+          ],
+          "noteTitle": "What I’m learning",
+          "noteParagraphs": [
+            "When a language model answers a question about an order, how can it tell whether it has enough information to respond?",
+            "I’m exploring how an AI agent could check an order’s status, explain a return policy and decide when to ask a person for help."
+          ],
+          "noteFooter": "CURRENT STUDIES · APPLIED AI",
+          "footnote": "BUILT TO WORK. DESIGNED TO LAST.",
+          "showDadJoke": true
+        },
+        {
+          "id": "experience",
+          "type": "experience",
+          "enabled": true,
+          "title": "Professional Experience",
+          "subtitle": "WORK HISTORY",
+          "location": "Mexico City · Professional English",
+          "education": "Administrative Informatics · Universidad Tecnológica de México · 2001–2005 · All credits earned, no degree",
+          "roles": [
+            {
+              "period": "Nov 2025 – Present",
+              "organization": "Independent work",
+              "role": "Freelance Frontend Developer",
+              "summary": "Built Flash-Wash in React and TypeScript so customers can choose a car wash service and book a home visit. Prototyped API data fetching and caching with TanStack Query.",
+              "tags": [
+                "React",
+                "TypeScript",
+                "REST APIs",
+                "TanStack Query"
+              ]
+            },
+            {
+              "period": "Aug 2024 – Nov 2025",
+              "organization": "Thomson Reuters",
+              "role": "Senior Software Development Engineer",
+              "summary": "Built reusable React and TypeScript components for an enterprise self-service platform. Integrated APIs, wrote unit tests with Jest and React Testing Library and reviewed code with teams in Mexico and India.",
+              "tags": [
+                "React",
+                "TypeScript",
+                "Jest",
+                "React Testing Library"
+              ]
+            },
+            {
+              "period": "May 2022 – May 2024",
+              "organization": "P/S/L Group",
+              "role": "Senior Application Developer",
+              "summary": "Integrated REST APIs into React applications and handled asynchronous updates. Maintained PHP applications and checked compatibility across environments during Symfony upgrades.",
+              "tags": [
+                "React",
+                "JavaScript",
+                "PHP",
+                "Symfony",
+                "REST APIs"
+              ]
+            },
+            {
+              "period": "Aug 2020 – Apr 2022",
+              "organization": "Independent work",
+              "role": "Freelance Frontend Developer",
+              "summary": "Built reusable, responsive React components and connected them to REST APIs using JavaScript.",
+              "tags": [
+                "React",
+                "JavaScript",
+                "REST APIs"
+              ]
+            },
+            {
+              "period": "Jun 2017 – Jun 2020",
+              "organization": "MediAccess S.A.P.I. de C.V.",
+              "role": "Web Programmer",
+              "summary": "Developed APIs and web services with .NET, PHP and Node.js. Maintained PHP applications and built interfaces with Bootstrap and jQuery, with additional work in React and Angular.",
+              "tags": [
+                ".NET",
+                "PHP",
+                "Node.js",
+                "Bootstrap",
+                "jQuery"
+              ]
+            },
+            {
+              "period": "Jan 2009 – Aug 2016",
+              "organization": "Qatar University",
+              "role": "Web Developer",
+              "summary": "Developed an events system that helped increase university website traffic by over 20%. Maintained PHP applications and built templates for the institutional CMS.",
+              "tags": [
+                "PHP",
+                "JavaScript",
+                "HTML",
+                "CSS",
+                "CMS"
+              ]
+            },
+            {
+              "period": "May 2006 – Jul 2008",
+              "organization": "Banco Nacional de México",
+              "role": "Data Analyst",
+              "summary": "Queried and validated operational data with SQL and PostgreSQL. Automated data processing and reporting in Excel with VBA.",
+              "tags": [
+                "SQL",
+                "PostgreSQL",
+                "Excel",
+                "VBA"
+              ]
+            }
+          ],
+          "summary": "Senior web application developer with extensive experience building enterprise applications and institutional web platforms. I specialize in frontend development with React, TypeScript and JavaScript. I also work with PHP, Symfony, REST APIs and relational databases. I’ve built reusable components, written automated tests and maintained applications as part of Agile teams. I’ve earned credentials from IBM and Anthropic and am expanding my skills in applied AI through training in LangChain and AI agents.",
+          "resumeName": "Marco A. Sosa",
+          "resumeTitle": "Senior Web Application Developer",
+          "resumePhone": "+52 55 1193 1316",
+          "website": "https://www.marcososa.site/",
+          "skills": [
+            "Frontend · React, TypeScript, JavaScript, HTML5, CSS3, React Router, Redux Toolkit, TanStack Query",
+            "Backend and data · PHP, Symfony, REST APIs, Node.js, .NET, SQL, MySQL, PostgreSQL, SQL Server",
+            "Testing and collaboration · Jest, React Testing Library, Git, Jira, Agile, Scrum"
+          ],
+          "training": "Currently studying Python, language models and AI agent development with LangChain. Preparing for the LCAE exam."
+        },
+        {
+          "id": "projects",
+          "type": "projects",
+          "title": "Featured Projects",
+          "subtitle": "FROM IDEA TO APPLICATION",
+          "enabled": true,
+          "indexLabel": "The project index",
+          "disclosure": "",
+          "items": [
+            {
+              "slug": "flash-wash",
+              "kind": "project",
+              "status": "Completed",
+              "title": "Flash-Wash: Agenda un lavado de auto directo a tu domicilio",
+              "category": "Booking application",
+              "summary": "A bilingual React and TypeScript booking app for scheduling at-home car wash appointments, managing service packages, and controlling availability through a mocked admin interface.",
+              "tags": [
+                "React",
+                "TypeScript",
+                "Vite",
+                "Jest",
+                "Testing Library",
+                "Mock API"
+              ],
+              "body": [
+                "Choose a wash package, select an available time and enter the address where the crew should meet you. The booking flow works in English and Spanish.",
+                "The admin calendar controls which dates customers can book. Operators can also change prices, hide packages and choose which languages to offer. The demo uses a mock API, so it never dispatches a crew."
+              ],
+              "demoUrl": "https://flashwash.marcososa.site/",
+              "githubUrl": "https://github.com/MarcoSosaTR/flashwash",
+              "image": {
+                "src": "/content/flash-wash.png",
+                "alt": "Flash-Wash booking calendar beside the reservation form for a home visit."
+              }
+            }
+          ]
+        },
+        {
+          "id": "reports",
+          "type": "reports",
+          "title": "Engineering Reports",
+          "subtitle": "THE THINKING BEHIND THE BUILD",
+          "enabled": true,
+          "indexLabel": "All reports",
+          "disclosure": "",
+          "items": [
+            {
+              "slug": "microfrontends-module-federation",
+              "title": "Microfrontend Gallery with Webpack Module Federation",
+              "status": "Completed",
+              "category": "Case study · Architecture",
+              "summary": "A two-application React demo where a host gallery loads a remote header at runtime through Webpack Module Federation.",
+              "tags": [
+                "React",
+                "Webpack Module Federation",
+                "React.lazy",
+                "Suspense",
+                "Cloudflare"
+              ],
+              "demoUrl": "https://microfrontends.marcososa.site",
+              "body": [
+                "A shared header and gallery page need to be owned, built, and deployed as separate frontend apps without coupling the host to the remote source code.",
+                "Split the UI into a remote header app and a host home app, using a runtime remote contract, Suspense loading, shared React singletons, and Cloudflare-ready deployment configuration."
+              ],
+              "chapters": [
+                {
+                  "title": "Two applications, one page",
+                  "body": [
+                    "This case study demonstrates a small microfrontend architecture using React and Webpack Module Federation.",
+                    "The solution is split into two independently built applications: a remote app that owns and exposes a shared header component, and a host app that renders the gallery page while consuming that header at runtime."
+                  ],
+                  "bullets": [
+                    "header-app (Remote, port 3000) — Exposes the Header component",
+                    "home-app (Host, port 3001) — Renders the gallery page and loads the remote header"
+                  ]
+                },
+                {
+                  "title": "Remote ownership",
+                  "body": [
+                    "The remote application owns the header UI and publishes it through the ModuleFederationPlugin configuration.",
+                    "The host does not import the header from local source code. Instead, it consumes the generated remoteEntry.js file exposed by the remote application."
+                  ],
+                  "bullets": [
+                    "name: 'headerApp' defines the remote container name.",
+                    "filename: 'remoteEntry.js' creates the manifest file used by consumers.",
+                    "exposes makes Header.jsx available outside of header-app as './Header'.",
+                    "publicPath: 'auto' lets Webpack resolve remote chunks from the same deployed location as remoteEntry.js."
+                  ],
+                  "codeExamples": [
+                    {
+                      "label": "header-app federation config",
+                      "language": "javascript",
+                      "code": "new ModuleFederationPlugin({\n  name: 'headerApp',\n  filename: 'remoteEntry.js',\n  exposes: {\n    './Header': './src/Header.jsx',\n  },\n})"
+                    }
+                  ]
+                },
+                {
+                  "title": "Host integration",
+                  "body": [
+                    "The host application owns the gallery page and declares where the remote header container can be loaded from.",
+                    "For local development, the host can load the remote from localhost. In production, the same build-time variable can point at the deployed Cloudflare location."
+                  ],
+                  "bullets": [
+                    "remotes tells the host where to find headerApp.",
+                    "The remote URL is resolved at build time from the environment.",
+                    "Consumers import the exposed component through the runtime contract headerApp/Header."
+                  ],
+                  "codeExamples": [
+                    {
+                      "label": "home-app federation config",
+                      "language": "javascript",
+                      "code": "const headerAppRemoteUrl =\n  process.env.VITE_HEADER_REMOTE_URL ||\n  'http://localhost:3000/remoteEntry.js'\n\nnew ModuleFederationPlugin({\n  name: 'homeApp',\n  remotes: {\n    headerApp: `headerApp@${headerAppRemoteUrl}`,\n  },\n})"
+                    }
+                  ]
+                },
+                {
+                  "title": "Runtime loading",
+                  "body": [
+                    "The host loads the remote component asynchronously with React.lazy and renders it inside Suspense.",
+                    "That keeps the header code out of the host bundle and gives the host a clear loading state while the browser downloads and initializes the remote module."
+                  ],
+                  "codeExamples": [
+                    {
+                      "label": "Lazy remote component",
+                      "language": "jsx",
+                      "code": "import { lazy, Suspense } from 'react'\n\nconst Header = lazy(() => import('headerApp/Header'))\n\nexport function HomePage() {\n  return (\n    <Suspense fallback={<p className=\"loading\">Loading remote header...</p>}>\n      <Header />\n    </Suspense>\n  )\n}"
+                    }
+                  ]
+                },
+                {
+                  "title": "Shared React dependencies",
+                  "body": [
+                    "Both applications coordinate React and React DOM through Module Federation shared dependencies.",
+                    "Marking React as a singleton helps avoid duplicate React instances, which can cause rendering and hook-related problems when independently built applications are composed at runtime."
+                  ],
+                  "codeExamples": [
+                    {
+                      "label": "Shared dependencies",
+                      "language": "javascript",
+                      "code": "shared: {\n  react: {\n    singleton: true,\n    requiredVersion: dependencies.react,\n  },\n  'react-dom': {\n    singleton: true,\n    requiredVersion: dependencies['react-dom'],\n  },\n}"
+                    }
+                  ]
+                },
+                {
+                  "title": "Cloudflare deployment notes",
+                  "body": [
+                    "For deployment, the host can receive a public remote URL through VITE_HEADER_REMOTE_URL.",
+                    "The remote application also includes a Cloudflare _headers file so the host can load remoteEntry.js from a different deployed location."
+                  ],
+                  "codeExamples": [
+                    {
+                      "label": "Host remote URL",
+                      "language": "bash",
+                      "code": "VITE_HEADER_REMOTE_URL=https://your-domain.com/path-to-header-app/remoteEntry.js"
+                    },
+                    {
+                      "label": "Remote _headers file",
+                      "language": "bash",
+                      "code": "/*\n  Access-Control-Allow-Origin: *"
+                    }
+                  ]
+                },
+                {
+                  "title": "Takeaways",
+                  "body": [],
+                  "bullets": [
+                    "Each frontend has its own build and development server.",
+                    "The header can be developed and deployed independently from the host gallery.",
+                    "The host consumes the header through a runtime contract instead of direct source imports.",
+                    "Shared dependency configuration keeps React aligned across both applications."
+                  ]
+                }
+              ],
+              "githubUrl": "https://github.com/MarcoSosaTR/microfrontends-demo"
+            },
+            {
+              "slug": "publishing-with-json",
+              "title": "Publishing this portfolio from one JSON file",
+              "category": "Case study · Publishing",
+              "summary": "What happens when two editor tabs try to publish different changes to the same portfolio?",
+              "tags": [
+                "Node.js",
+                "React",
+                "JSON",
+                "HTTP"
+              ],
+              "body": [
+                "I wanted to change the public edition without rebuilding the site. One JSON document holds the profiles, sections and courses. The Node server reads it on request and sends visitors the active profile with its visible sections and the shared courses."
+              ],
+              "chapters": [
+                {
+                  "title": "Two tabs, one revision",
+                  "body": [
+                    "Open the same edition in two tabs. Each gets the same revision, a hash of the file. When the first tab saves, the file changes. The second tab still sends the old revision in If-Match.",
+                    "The server queues writes and compares the revision inside the queue. The second save gets a 409 response. Its draft stays open so the author can export it and reconcile the changes."
+                  ]
+                },
+                {
+                  "title": "Replacing the file",
+                  "body": [
+                    "After validating the document, the server backs up the prior edition, writes a temporary file in the same directory and renames it into place. A reader can load the old edition or the new one without seeing a half-written file."
+                  ]
+                },
+                {
+                  "title": "Where this design stops working",
+                  "body": [
+                    "The queue lives in one Node process. Running multiple writers would require coordination across processes. For a single editor on one server with persistent disk, I can test the important race by sending two saves with the same revision and checking that exactly one succeeds."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "notes",
+          "type": "notes",
+          "title": "Code Notes",
+          "subtitle": "SMALL DISCOVERIES, SHARED",
+          "enabled": true,
+          "indexLabel": "All notes",
+          "disclosure": "",
+          "items": [
+            {
+              "slug": "todo-useeffect-to-tanstack-query",
+              "title": "Todo Refactor: useEffect to TanStack Query",
+              "category": "Code note · Refactoring",
+              "summary": "A before/after refactor note showing a previous manual useEffect fetching implementation and how it can be moved to TanStack Query.",
+              "tags": [
+                "useEffect",
+                "TanStack Query",
+                "server state",
+                "loading states",
+                "error handling"
+              ],
+              "body": [
+                "The previous Todo list kept request state, fetched data, loading flags, and error handling inside one component.",
+                "The refactored version moves server-state concerns into TanStack Query so the component can focus on rendering and interaction decisions."
+              ],
+              "demoId": "todo-query",
+              "chapters": [
+                {
+                  "title": "Before and after",
+                  "body": [
+                    "The working example demonstrates the previous useEffect approach, followed by a TanStack Query version that separates server state from local UI state."
+                  ],
+                  "codeExamples": [
+                    {
+                      "label": "Before · useEffect",
+                      "language": "tsx",
+                      "code": "import { useEffect, useState } from 'react'\n\ntype Todo = {\n  userId: number\n  id: number\n  title: string\n  completed: boolean\n}\n\ntype CompletedState = Record<number, boolean>\n\nconst TODOS_URL = 'https://jsonplaceholder.typicode.com/todos'\n\nexport function TodoList() {\n  const [completed, setCompleted] = useState<CompletedState>({})\n  const [data, setData] = useState<Todo[]>([])\n  const [error, setError] = useState<string | null>(null)\n  const [isLoading, setIsLoading] = useState(true)\n\n  useEffect(() => {\n    const controller = new AbortController()\n\n    const fetchTodos = async () => {\n      try {\n        setError(null)\n        setIsLoading(true)\n\n        const response = await fetch(TODOS_URL, {\n          signal: controller.signal,\n        })\n\n        if (!response.ok) {\n          throw new Error('Failed to fetch todos')\n        }\n\n        const todos = (await response.json()) as Todo[]\n\n        setData(todos)\n      } catch (error) {\n        if (!(error instanceof DOMException && error.name === 'AbortError')) {\n          setError('Failed to load todos.')\n        }\n      } finally {\n        if (!controller.signal.aborted) {\n          setIsLoading(false)\n        }\n      }\n    }\n\n    fetchTodos()\n\n    return () => controller.abort()\n  }, [])\n\n  const toggleTodo = (id: number) => {\n    setCompleted((prev) => ({\n      ...prev,\n      [id]: !prev[id],\n    }))\n  }\n\n  return (\n    <ul>\n      {data.map((todo) => {\n        const todoId = 'todo-' + todo.id\n\n        return (\n          <li key={todo.id}>\n            <input\n              checked={completed[todo.id] || false}\n              id={todoId}\n              onChange={() => toggleTodo(todo.id)}\n              type=\"checkbox\"\n            />\n            <label htmlFor={todoId}>{todo.title}</label>\n          </li>\n        )\n      })}\n    </ul>\n  )\n}"
+                    },
+                    {
+                      "label": "After · TanStack Query",
+                      "language": "tsx",
+                      "code": "import { useQuery } from '@tanstack/react-query'\nimport { useState } from 'react'\n\ntype Todo = {\n  userId: number\n  id: number\n  title: string\n  completed: boolean\n}\n\ntype CompletedState = Record<number, boolean>\n\nconst TODOS_URL = 'https://jsonplaceholder.typicode.com/todos'\n\nasync function fetchTodos({ signal }: { signal?: AbortSignal }): Promise<Todo[]> {\n  const response = await fetch(TODOS_URL, { signal })\n\n  if (!response.ok) {\n    throw new Error('Failed to fetch todos')\n  }\n\n  return response.json()\n}\n\nexport function TodoList() {\n  const [completed, setCompleted] = useState<CompletedState>({})\n\n  const {\n    data = [],\n    error,\n    isLoading,\n  } = useQuery({\n    queryKey: ['todos'],\n    queryFn: fetchTodos,\n  })\n\n  const toggleTodo = (todo: Todo) => {\n    setCompleted((prev) => ({\n      ...prev,\n      [todo.id]: !(prev[todo.id] ?? todo.completed),\n    }))\n  }\n\n  if (isLoading) {\n    return <p>Loading todos...</p>\n  }\n\n  if (error) {\n    return <p>Failed to load todos.</p>\n  }\n\n  return (\n    <ul>\n      {data.map((todo) => {\n        const todoId = 'todo-' + todo.id\n\n        return (\n          <li key={todo.id}>\n            <input\n              checked={completed[todo.id] ?? todo.completed}\n              id={todoId}\n              onChange={() => toggleTodo(todo)}\n              type=\"checkbox\"\n            />\n            <label htmlFor={todoId}>{todo.title}</label>\n          </li>\n        )\n      })}\n    </ul>\n  )\n}"
+                    }
+                  ]
+                },
+                {
+                  "title": "What changes",
+                  "body": [
+                    "Manual AbortController setup is usually not needed, but cancellation can still be supported by using the signal provided by TanStack Query."
+                  ],
+                  "bullets": [
+                    "Moves server-state lifecycle concerns out of the component and into a dedicated data-fetching layer.",
+                    "Provides built-in loading, error, refetching, caching, stale data, and request deduplication behavior.",
+                    "Makes the component easier to review because rendering logic is separated from request orchestration."
+                  ]
+                },
+                {
+                  "title": "Tradeoffs",
+                  "body": [
+                    "TanStack Query adds a dependency and requires clear query keys, but it can reduce custom request state and make async behavior easier to review.",
+                    "The checkbox reads the local override first and falls back to the value returned by the API. That also makes the first click work for tasks that arrive already checked."
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "React Hook Form vs. TanStack Form with Zod",
+              "slug": "react-forms-with-zod",
+              "demoId": "form-comparison",
+              "category": "Code note · Forms",
+              "tags": [
+                "Zod",
+                "React Hook Form",
+                "TanStack Form"
+              ],
+              "summary": "Try a short inquiry and a dynamic project brief. See how each form handles validation as the requirements change.",
+              "body": [
+                "Start with an empty message. Then switch to the project brief, add a second project and turn on the accessibility review. Watch which fields become required."
+              ],
+              "chapters": [
+                {
+                  "title": "One schema per workflow",
+                  "body": [
+                    "For a short inquiry, I register each input with React Hook Form and pass the Zod schema to a resolver. I validate on blur so the writer can finish a thought before seeing a message.",
+                    "In the brief, a TanStack Form field manages the project array. A subscription watches the review checkbox. When it is selected, Zod also requires an accessibility target. Try removing the second project after it fails validation."
+                  ],
+                  "codeExamples": [
+                    {
+                      "label": "React Hook Form",
+                      "language": "tsx",
+                      "code": "const form = useForm({\n  defaultValues: inquiryDefaults,\n  resolver: zodResolver(inquirySchema),\n  mode: \"onBlur\",\n})\n\n<textarea {...form.register(\"message\")} />"
+                    },
+                    {
+                      "label": "TanStack Form",
+                      "language": "tsx",
+                      "code": "const form = useForm({\n  defaultValues: briefDefaults,\n  validators: { onSubmit: briefSchema },\n})\n\n<form.Field name=\"projects\" mode=\"array\">\n  {field => (\n    <button type=\"button\" onClick={() => field.pushValue(newProject())}>\n      Add project\n    </button>\n  )}\n</form.Field>"
+                    }
+                  ]
+                },
+                {
+                  "title": "Which would I pick?",
+                  "body": [
+                    "Both libraries support arrays and conditional fields. For an inquiry, register keeps the field markup small. For a brief with repeatable sections, I prefer explicit array operations and a subscription next to the part of the form that changes."
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Type-safe component APIs",
+              "category": "Code note · 001",
+              "summary": "Make invalid component states impossible with discriminated unions.",
+              "tags": [
+                "TypeScript",
+                "Component design"
+              ],
+              "body": [
+                "Prefer a discriminated union when props describe mutually exclusive states. A loading button and a link do not need to accept the same properties.",
+                "For example, model a control as { kind: \"link\"; href: string } | { kind: \"button\"; onClick: () => void }. Narrow on kind inside the component.",
+                "This keeps invalid combinations out of the call site and makes the component’s contract explicit."
+              ]
+            },
+            {
+              "title": "useEffect is not a catch-all",
+              "category": "Code note · 002",
+              "summary": "A few patterns for fewer effects and more predictable React components.",
+              "tags": [
+                "React",
+                "Hooks"
+              ],
+              "body": [
+                "Effects synchronize a component with an external system. Derived values usually belong in render, and user actions usually belong in event handlers.",
+                "Before adding an effect, ask whether the value can be calculated from existing props or state. Avoid a second piece of state that only mirrors the first.",
+                "When an effect is needed, include its dependencies and clean up subscriptions or pending work."
+              ]
+            },
+            {
+              "title": "Small details. Better interfaces.",
+              "category": "Code note · 003",
+              "summary": "Focus rings, semantic HTML, and the accessibility wins that add up.",
+              "tags": [
+                "Accessibility",
+                "Frontend"
+              ],
+              "body": [
+                "Start with native buttons, links, and form controls. Their semantics and keyboard behavior make a dependable foundation.",
+                "Use a visible focus indicator, associate labels with inputs, and announce important asynchronous changes without interrupting the user.",
+                "Test the complete interface with a keyboard, including opening and closing dialogs and returning focus to the original trigger."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "gazette",
+          "id": "gazette",
+          "title": "The Developer Gazette",
+          "subtitle": "SATIRE",
+          "enabled": true,
+          "indexLabel": "All stories",
+          "disclosure": "",
+          "items": [
+            {
+              "kind": "news",
+              "layout": "newspaper",
+              "title": "WEB ENGINEER LOSES HIS REASON",
+              "titleSize": "clamp(28px, 3vw, 36px)",
+              "category": "News from the engine room",
+              "image": {
+                "src": "/content/insanity.png",
+                "alt": "Sepia portrait of a dishevelled gentleman staring upward in bewilderment."
+              },
+              "summary": "Three nights with a broken database and no START TRANSACTION are said to have undone the poor gentleman entirely.",
+              "tags": [
+                "SQL",
+                "Transactions"
+              ],
+              "byline": "From our technical correspondent:",
+              "body": [
+                "A respectable man of the web was yesterday found wandering the halls in a state of terrible agitation, muttering of altered records and a WHERE clause cruelly absent from duty. Colleagues report that, intending to amend a single entry, he issued an UPDATE of such generous scope that every row in the company table received the same improvement.",
+                "With autocommit enabled and no START TRANSACTION issued beforehand, the deed was committed before the gentleman could inspect the damage. His subsequent cries of ROLLBACK were received by the database with perfect indifference. One witness described his repeated pressing of Undo as ‘most affecting, though of no technical consequence.’",
+                "Physicians prescribe rest, fresh air, and the immediate habit of beginning an explicit transaction before hazardous amendments: inspect the intended rows, supply the proper WHERE clause, verify the result, and only then COMMIT. Should matters look unsound, ROLLBACK before committing. The patient is expected to recover upon restoration of the backup; his confidence may require a longer maintenance window."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contact",
+          "title": "Have something good in mind?",
+          "subtitle": "THE NEXT EDITION STARTS WITH A CONVERSATION",
+          "enabled": true,
+          "buttonLabel": "Let’s talk",
+          "article": {
+            "title": "Let’s build something.",
+            "category": "Contact Marco Sosa",
+            "summary": "Thanks for stopping by Le Dev Gazette.",
+            "tags": [
+              "React",
+              "TypeScript",
+              "JavaScript",
+              "PHP",
+              "Symfony",
+              "REST APIs",
+              "SQL"
+            ],
+            "body": [
+              "Tell me what you’re building, where you need help and how to reach you."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

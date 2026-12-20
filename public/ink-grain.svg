@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <defs>
+    <filter id="ink" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".64 .48" numOctaves="3" seed="23" stitchTiles="stitch"/>
+      <!-- Keep at least 72% ink coverage for legible, restrained wear. -->
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .28 0 0 0 .72"/>
+    </filter>
+  </defs>
+  <path d="M0 0h180v180H0z" filter="url(#ink)"/>
+</svg>

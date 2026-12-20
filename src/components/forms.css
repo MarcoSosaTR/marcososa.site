@@ -1,0 +1,29 @@
+.form-comparison {
+  margin: 24px 0;
+  border: 1px solid #bbb8a6;
+  background: #f9f7ee;
+  padding: clamp(12px, 3vw, 24px);
+  font-size: 14px;
+}
+.form-switch { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #364837; }
+.form-switch button { font-weight: 600; padding: 10px 6px; }
+.form-switch button[aria-pressed=true] { background: #364837; color: white; }
+.article-body .form-comparison > p { font-size: 13px; margin: 12px 0 18px; color: #55574b; }
+.form-comparison form, .form-pair { display: grid; gap: 14px; grid-template-columns: minmax(0,1fr); }
+.form-comparison fieldset { min-width: 0; border: 1px solid #bbb8a6; padding: 12px; }
+.form-comparison legend { padding: 0 6px; font-weight: bold; }
+.form-comparison form button { justify-self: start; color: #82332a; font-weight: bold; font-size: 13px; }
+.form-comparison fieldset button { margin-top: 10px; }
+.form-comparison .demo-actions { margin-top: 0; }
+.form-comparison .demo-actions button[type=submit] { background: #364837; color: #fff; padding: 11px 15px; text-decoration: none; }
+.form-comparison input { accent-color: #364837; }
+.example-field { display: grid; gap: 4px; grid-template-columns: minmax(0,1fr); align-content: start; }
+.example-field label { font-size: 13px; font-weight: 600; }
+.example-field :is(input, textarea, select) { width: 100%; min-width: 0; background: white; border: 1px solid #a6a490; padding: 9px; }
+.example-field [aria-invalid=true] { border-color: #993b32; }
+.example-field [role=alert] { font-size: 13px; color: #923027; }
+.form-result { color: #304d3f; }
+.form-result pre { font-size: 12px; margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 600px) {
+  .form-pair { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
