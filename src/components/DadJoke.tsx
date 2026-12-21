@@ -5,8 +5,9 @@ import { useDadJoke } from "../hooks/useDadJoke";
 
 export function DadJoke() {
   const { t, i18n } = useTranslation();
-  const spanish = i18n.language === 'es';
-  const { data: joke } = useDadJoke(!spanish);
+  const language = i18n.language === 'es' ? 'es' : 'en';
+  const { data: joke } = useDadJoke(language);
+  const fallback = fallbackDadJoke[language];
   return (
     <section
       className="dad-joke relative min-w-0 border border-[#84785a] bg-[#eae6d6] p-4"
@@ -31,22 +32,17 @@ export function DadJoke() {
           className="min-w-0 flex-1 text-[12px] leading-relaxed text-[#525447] wrap:anywhere"
           aria-live="polite"
         >
-          {spanish ? (
-            <>
-              <p className="mb-2 font-semibold text-newsprint">¿Qué le dijo un bit al otro?</p>
-              <p>¡Nos vemos en el <strong>bus</strong>!</p>
-            </>
-          ) : joke ? (
+          {joke ? (
             <p className="whitespace-pre-line">{joke}</p>
           ) : (
             <>
               <p className="mb-2 font-semibold text-newsprint">
-                {fallbackDadJoke.setup}
+                {fallback.setup}
               </p>
               <p>
-                {fallbackDadJoke.punchline}{" "}
+                {fallback.punchline}{" "}
                 <strong className="font-semibold text-newsprint">
-                  {fallbackDadJoke.emphasis}
+                  {fallback.emphasis}
                 </strong>
                 !
               </p>

@@ -19,13 +19,16 @@ These stores are independent. Use **Export JSON** and **Import JSON** to move an
 The Git-integrated Pages project builds the SPA and automatically compiles `functions/api/[[path]].js`. Only `/api/*` invokes Functions, as specified in `public/_routes.json`. The [SPA fallback](https://developers.cloudflare.com/pages/configuration/serving-pages/) serves old portfolio URLs so React can restore the matching section or article. Keep the deployment root free of a top-level `404.html`.
 
 1. Confirm the existing project points to this repository, with production branch `main`, root at the repository root, build command `npm run build` and output directory `dist`. Use the current Pages build image and a Functions compatibility date of 2026-12-01 or newer. The local Wrangler config only supplies the local D1 binding.
-2. In the intended account, create a D1 database named `marcososa-portfolio` and apply [the initial schema](migrations/0001_gazette.sql) followed by [the crossword migration](migrations/0002_crossword.sql). For an existing Gazette database with the initial schema, run only the last command. Apply each migration once.
+2. For a new database, run the commands below in order. For an existing database, skip creation and apply only missing migrations, once each. If all five application tables exist and `PRAGMA table_info(daily_joke);` shows `id` as the primary key, run only the final command. If it already shows `language`, skip that command too.
 
    ```sh
    npx wrangler d1 create marcososa-portfolio
    npx wrangler d1 execute marcososa-portfolio --remote --file=migrations/0001_gazette.sql
    npx wrangler d1 execute marcososa-portfolio --remote --file=migrations/0002_crossword.sql
+   npx wrangler d1 execute marcososa-portfolio --remote --file=migrations/0003_multilingual_jokes.sql
    ```
+
+   [Migration 0003](migrations/0003_multilingual_jokes.sql) preserves the old cache as English and allows one row per language. Deploy the matching Pages Function before enabling the production binding. Older deployments query the removed `id` column. Verify that `PRAGMA table_info(daily_joke);` lists `language`, `day`, `joke` and `retry_at`.
 
 3. In **Workers & Pages → project → Settings → Bindings**, [bind the production D1 database](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases) as `DB`. Under **Variables and Secrets**, set a strong, unique encrypted `ADMIN_PASSWORD`. Add the optional encrypted secrets `API_NINJAS_KEY` for English jokes and `APIVERVE_API_KEY` for the daily crossword. Leave previews unbound and read-only, or give them a separate database and secrets. Never share the production binding with previews.
 4. Deploy a preview before releasing `main`. Check `/`, `/resume`, `/technical-notes`, both languages and the résumé download. With a disposable preview database, sign in at `/#admin`, publish a test edit, reload, then sign out. Check that `/api/admin/content` returns 401 after sign-out. An unconfigured editor returns 403.
@@ -33,9 +36,9 @@ The Git-integrated Pages project builds the SPA and automatically compiles `func
 
 ### Content, quotas and recovery
 
-The tracked starter edition is public. It matches the saved DevGazette edition at import, so no data import is needed. With an empty database, the first save creates the first D1 edition. Future deploys preserve saved edits. Each publish validates the same JSON used by the editor, checks the revision atomically and retains the latest two saved editions. A stale draft gets HTTP 409. Session digests, failed sign-ins the daily joke and the crossword use separate tables in that database.
+The tracked starter edition is public. It matches the saved DevGazette edition at import, so no data import is needed. With an empty database, the first save creates the first D1 edition. Future deploys preserve saved edits. Each publish validates the same JSON used by the editor, checks the revision atomically and retains the latest two saved editions. A stale draft gets HTTP 409. Session digests, failed sign-ins, daily jokes and the crossword use separate tables in that database.
 
-- [Pages static traffic](https://developers.cloudflare.com/pages/functions/pricing/) is unlimited when it bypasses Functions. [Workers Free](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests daily across the account and 10 ms CPU per invocation. An English visit normally makes two API requests, one for content and one for the joke. Scrolling near the Gazette adds a crossword request. Tab focus, hourly joke refreshes and editing also consume requests.
+- [Pages static traffic](https://developers.cloudflare.com/pages/functions/pricing/) is unlimited when it bypasses Functions. [Workers Free](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests daily across the account and 10 ms CPU per invocation. A visit in either language normally makes two API requests, one for content and one for the joke. Switching languages may fetch another joke. Scrolling near the Gazette adds a crossword request. Tab focus, hourly joke refreshes and editing also consume requests.
 - [D1 Free](https://developers.cloudflare.com/d1/platform/pricing/) includes 5 million rows read and 100,000 rows written daily. Ordinary page views read at most one edition, one cached joke and one cached puzzle. The editor caps the serialized document at 1,999,000 bytes to leave room for metadata within the [D1 row limit](https://developers.cloudflare.com/d1/platform/limits/). Keep images in static assets.
 - Without a database, the site shows the bundled edition and locks editing. If the API is unavailable on first load, the browser can display that same public snapshot, which may be older than published edits. Never put private information in the starter JSON.
 - **Content recovery** — Keep private exports before significant changes. Import a saved export and publish to restore it. If needed, retrieve the previous JSON from D1 with `SELECT document FROM editions ORDER BY id DESC LIMIT 1 OFFSET 1`. Before two saves exist, the original edition is in Git.
@@ -47,7 +50,7 @@ Choose **EN** or **ES** in the header, a linked article, or the editor. English 
 
 In `/#admin`, open **Spanish translations** and select the masthead or a section. Edit the Spanish fields and click **Save & publish**. Custom translations are stored in the profile or section's `es` map in the server JSON and included in exports. Identical source text within one section shares a translation. If you change the original wording, review its translation again. Untranslated text appears in the original language.
 
-`react-i18next` uses `src/locales/ui.es.json` for the interface and `src/locales/content.es.json` for the initial portfolio copy. Spanish uses a local programming joke. External demo data, code samples, and URLs are preserved as supplied.
+`react-i18next` uses `src/locales/ui.es.json` for the interface and `src/locales/content.es.json` for the initial portfolio copy. The daily joke follows the selected language. External demo data, code samples, and URLs are preserved as supplied.
 
 ## The Daily Crossword
 
@@ -57,15 +60,16 @@ Set `APIVERVE_API_KEY` in the private local `.env` and restart Vite. The server 
 
 ## Dad Joke of today
 
-The framed joke feature lives in `src/components/DadJoke.tsx`; its TanStack Query hook is in `src/hooks/useDadJoke.ts`. The sidebar stacks on large screens, uses two columns between 601px and 1100px, and stacks again on small screens. The fallback copy lives in `src/data/dadJoke.ts`.
+The card in `src/components/DadJoke.tsx` uses `src/hooks/useDadJoke.ts` to request a joke in the reader’s language. Node and Pages share the provider code in `server/joke-provider.ts`.
 
-API Ninjas requires an `X-Api-Key` header. Copy `.env.example` to `.env`, set `API_NINJAS_KEY` to your key, and restart the server. Keep this server-only name: do not use a `VITE_` prefix, which would expose the key to browsers.
+| Language | Local endpoint | Provider |
+| --- | --- | --- |
+| English | `/api/dad-joke` or `/api/dad-joke?lang=en` | [API Ninjas](https://api-ninjas.com/api/dadjokes) uses the server-only `API_NINJAS_KEY`. Set it in `.env` and restart the local server. Never prefix it with `VITE_`. |
+| Spanish | `/api/dad-joke?lang=es` | [JokeAPI](https://v2.jokeapi.dev/) needs no key. Requests use Spanish, safe mode and all six content filters in the Programming, Misc and Pun categories. Two-part jokes display the punchline on a separate line. |
 
-The browser requests `/api/dad-joke`. Both runtimes use the same API Ninjas client. Pages stores one successful joke per UTC day in D1 and allows one provider attempt per minute on failure. Node caches the joke per process. TanStack Query caches the result in the browser, avoids focus refetching, and checks for a new edition hourly while the page is active.
+Each language has its own daily cache, stored in D1 on Pages and in memory per Node process. The first request each UTC day fetches that language’s joke. After a failure the server waits a minute before allowing another attempt. TanStack Query keeps the languages separate in the browser and refreshes the active language hourly. While loading or if a provider is unavailable, the card uses the matching local joke in `src/data/dadJoke.ts`. Pages also uses these fallbacks when D1 is unbound.
 
-Missing keys, empty data, invalid responses, network errors, and timeouts display the supplied seagull/bagel joke. The fallback is also visible during loading. No API key is required to run the portfolio locally.
-
-Run `npm run test:server` to verify authentication forwarding, daily caching, request coalescing, and provider failure handling. API reference: [API Ninjas Dad Jokes](https://api-ninjas.com/api/dadjokes).
+To check live results, run `npm run dev`, open both endpoints on the local server, then switch between English and Español on the page. Run `npm run test:server`, `npm run test:pages` and `npm test` for automated checks of provider responses, D1 and the browser. The Playwright servers set `DISABLE_JOKEAPI=1` to avoid live Spanish requests during automated tests.
 
 ## Content editor
 

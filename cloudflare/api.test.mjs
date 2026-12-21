@@ -1,21 +1,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { unstable_splitSqlQuery as splitSql } from 'wrangler';
 import { randomCrossword } from '../tests/fixtures/crossword.mjs';
+import { spanishJoke } from '../tests/fixtures/joke.mjs';
 
 const origin = 'https://www.marcososa.site';
 const password = 'pages-test-only';
-const migration = await readFile('migrations/0001_gazette.sql', 'utf8') + '\n' +
-  await readFile('migrations/0002_crossword.sql', 'utf8');
+const migrations = (await readdir('migrations')).filter(file => file.endsWith('.sql')).sort();
 const contents = await readFile('.wrangler/test/index.js', 'utf8');
 
-async function setup(t, { database = true, secret = password, outboundService } = {}) {
+async function applyMigration(db, file) {
+  const sql = await readFile('migrations/' + file, 'utf8');
+  await db.batch(splitSql(sql).map(statement => db.prepare(statement)));
+}
+
+async function setup(t, { database = true, secret = password, outboundService, beforeMigration, englishKey = 'test-key' } = {}) {
   const env = {};
   if (database) env.DB = { type: 'd1', id: 'DB' };
   if (secret) env.ADMIN_PASSWORD = { type: 'text', value: secret };
-  if (outboundService) env.API_NINJAS_KEY = { type: 'text', value: 'test-key' };
+  if (outboundService && englishKey) env.API_NINJAS_KEY = { type: 'text', value: englishKey };
   if (outboundService) env.APIVERVE_API_KEY = { type: 'text', value: 'crossword-test-key' };
   const worker = new Miniflare({
     workers: [{
@@ -32,7 +37,10 @@ async function setup(t, { database = true, secret = password, outboundService } 
   let db;
   if (database) {
     db = await worker.getD1Database('DB');
-    await db.batch(splitSql(migration).map(sql => db.prepare(sql)));
+    for (const file of migrations) {
+      if (file === beforeMigration) break;
+      await applyMigration(db, file);
+    }
   }
   const request = (path, method = 'GET', body, headers) => worker.dispatchFetch(origin + '/api/' + path, {
     method, body: JSON.stringify(body), headers: { origin, 'content-type': 'application/json', ...headers },
@@ -53,6 +61,7 @@ test('an unbound preview serves the public seed and cannot accept edits', async 
   assert.equal((await request('admin/session', 'POST', { password })).status, 403);
   assert.equal((await request('content', 'PUT', {})).status, 403);
   assert.deepEqual(await (await request('dad-joke')).json(), { joke: null });
+  assert.deepEqual(await (await request('dad-joke?lang=es')).json(), { joke: null });
   assert.deepEqual(await (await request('crossword')).json(), { puzzle: null });
 });
 
@@ -123,17 +132,64 @@ test('concurrent publishes are conditional, private sections stay private and on
   assert.deepEqual(rows.results.map(row => JSON.parse(row.document).profiles[0].identity.name), ['Previous', 'Current']);
 });
 
-test('one daily provider result is shared without sending credentials to the browser', async t => {
-  let calls = 0;
-  const { request } = await setup(t, {
+test('the multilingual migration preserves the English cache and restricts language keys', async t => {
+  const file = '0003_multilingual_jokes.sql';
+  const { db } = await setup(t, { beforeMigration: file });
+  await db.prepare('INSERT INTO daily_joke (id, day, joke, retry_at) VALUES (1, ?, ?, ?)')
+    .bind('2026-12-20', 'Previous joke', 123456).run();
+  await applyMigration(db, file);
+  assert.deepEqual(await db.prepare('SELECT * FROM daily_joke').first(), {
+    language: 'en', day: '2026-12-20', joke: 'Previous joke', retry_at: 123456,
+  });
+  const insert = language => db.prepare("INSERT INTO daily_joke (language, day, retry_at) VALUES (?, '2026-12-20', 0)")
+    .bind(language).run();
+  await insert('es');
+  await assert.rejects(insert('en'), /UNIQUE constraint/);
+  await assert.rejects(insert('fr'), /CHECK constraint/);
+  await assert.rejects(insert(null), /NOT NULL constraint/);
+});
+
+test('D1 caches each language independently and only API Ninjas receives a key', async t => {
+  const calls = [];
+  const { db, request } = await setup(t, {
     secret: '',
     outboundService(req) {
-      calls++;
-      assert.equal(req.headers.get('X-Api-Key'), 'test-key');
+      const host = new URL(req.url).hostname;
+      calls.push([host, req.headers.get('X-Api-Key')]);
+      if (host === 'v2.jokeapi.dev') return Response.json(spanishJoke());
       return Response.json([{ joke: 'Daily joke' }]);
     },
   });
-  for (let i = 0; i < 2; i++) assert.deepEqual(await (await request('dad-joke')).json(), { joke: 'Daily joke' });
-  assert.equal(calls, 1);
+  assert.equal((await request('dad-joke?lang=fr')).status, 400);
+  assert.equal((await request('dad-joke?lang=es', 'POST')).status, 405);
+  for (const query of ['', '?lang=en']) {
+    assert.deepEqual(await (await request('dad-joke' + query)).json(), { joke: 'Daily joke' });
+    assert.deepEqual(await (await request('dad-joke?lang=es')).json(), { joke: 'Chiste del día' });
+  }
+  assert.deepEqual(calls, [['api.api-ninjas.com', 'test-key'], ['v2.jokeapi.dev', null]]);
+  const rows = await db.prepare('SELECT language, joke FROM daily_joke ORDER BY language').all();
+  assert.deepEqual(rows.results, [
+    { language: 'en', joke: 'Daily joke' },
+    { language: 'es', joke: 'Chiste del día' },
+  ]);
   assert.equal((await request('admin/content')).status, 403);
+});
+
+test('Spanish works without the English key and D1 backs off after a rejected joke', async t => {
+  let calls = 0;
+  const { db, request } = await setup(t, {
+    englishKey: '',
+    outboundService() {
+      calls++;
+      return Response.json(spanishJoke({ safe: calls > 1 }));
+    },
+  });
+  assert.deepEqual(await (await request('dad-joke')).json(), { joke: null });
+  const readSpanish = async () => (await request('dad-joke?lang=es')).json();
+  assert.deepEqual(await readSpanish(), { joke: null });
+  assert.deepEqual(await readSpanish(), { joke: null });
+  assert.equal(calls, 1);
+  await db.prepare("UPDATE daily_joke SET retry_at = 0 WHERE language = 'es'").run();
+  assert.deepEqual(await readSpanish(), { joke: 'Chiste del día' });
+  assert.equal(calls, 2);
 });

@@ -13,7 +13,7 @@ test('the built Node app publishes through the editor and serves the saved JSON'
   const port = (reservation.address() as { port: number }).port;
   await new Promise<void>(resolve => reservation.close(() => resolve()));
   const child = spawn(process.execPath, ['server/index.mjs'], {
-    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', ADMIN_PASSWORD: 'production-test-only', CONTENT_FILE: file, API_NINJAS_KEY: '' },
+    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', ADMIN_PASSWORD: 'production-test-only', CONTENT_FILE: file, API_NINJAS_KEY: '', DISABLE_JOKEAPI: '1' },
     stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
   });
   try {

@@ -1,43 +1,28 @@
-const upstreamUrl = "https://api.api-ninjas.com/v1/dadjokes";
+import { jokeLanguage } from "../shared/joke.ts";
+import { fetchJoke } from "./joke-provider.ts";
 
-export async function fetchJoke(apiKey, fetchImpl = fetch) {
-  let joke = null;
-  try {
-    const response = await fetchImpl(upstreamUrl, {
-      headers: { "X-Api-Key": apiKey, Accept: "application/json" },
-      signal: AbortSignal.timeout(5000),
-    });
-    if (response.ok) {
-      const payload = await response.json();
-      if (Array.isArray(payload)) {
-        const entry = payload.find(
-          (item) =>
-            typeof item?.joke === "string" &&
-            item.joke.trim().length > 0 &&
-            item.joke.length <= 2000,
-        );
-        joke = entry?.joke.trim() ?? null;
-      }
-    }
-  } catch {
-    // Missing data, network errors, and timeouts all select the local fallback.
-  }
-  return joke;
-}
-
-// One successful joke per UTC day and server process. No credentials reach React.
+// Share each in-flight request and successful result for the current UTC day.
 export function createDadJokeHandler({
   apiKey,
   fetchImpl = fetch,
   now = Date.now,
 } = {}) {
-  let cached = null;
-  let pending = null;
+  const cache = new Map();
 
-  async function loadJoke(day) {
-    const joke = await fetchJoke(apiKey, fetchImpl);
-    cached = { day, joke, retryAt: now() + 60_000 };
-    return joke;
+  function loadJoke(language) {
+    if (language === "es" && process.env.DISABLE_JOKEAPI === "1") return null;
+    const time = now();
+    const day = new Date(time).toISOString().slice(0, 10);
+    const cached = cache.get(language);
+    if (cached?.day === day && time < cached.retryAt) return cached.promise;
+
+    const entry = { day, retryAt: Infinity };
+    entry.promise = fetchJoke(language, apiKey, fetchImpl).then(joke => {
+      if (!joke) entry.retryAt = now() + 60_000;
+      return joke;
+    });
+    cache.set(language, entry);
+    return entry.promise;
   }
 
   return async function dadJokeHandler(request, response, next) {
@@ -50,18 +35,12 @@ export function createDadJokeHandler({
       response.end(JSON.stringify({ error: "Method not allowed" }));
       return;
     }
-    let joke = null;
-    if (apiKey) {
-      const day = new Date(now()).toISOString().slice(0, 10);
-      if (cached?.day === day && (cached.joke || now() < cached.retryAt)) {
-        joke = cached.joke;
-      } else {
-        pending ??= loadJoke(day).finally(() => {
-          pending = null;
-        });
-        joke = await pending;
-      }
+    const language = jokeLanguage(new URL(request.url, "http://localhost").searchParams);
+    if (!language) {
+      response.statusCode = 400;
+      response.end(JSON.stringify({ error: "Expected lang=en or lang=es" }));
+      return;
     }
-    response.end(JSON.stringify({ joke }));
+    response.end(JSON.stringify({ joke: await loadJoke(language) }));
   };
 }

@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import { jokeText, type JokeLanguage } from "../../shared/joke";
 
-async function fetchDadJoke(signal: AbortSignal): Promise<string | null> {
-  const response = await fetch("/api/dad-joke", {
+async function fetchDadJoke(language: JokeLanguage, signal: AbortSignal): Promise<string | null> {
+  const url = language === "es" ? "/api/dad-joke?lang=es" : "/api/dad-joke";
+  const response = await fetch(url, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(6500)]),
     headers: { Accept: "application/json" },
   });
@@ -9,18 +11,13 @@ async function fetchDadJoke(signal: AbortSignal): Promise<string | null> {
   const data: unknown = await response.json();
   if (typeof data !== "object" || data === null || !("joke" in data))
     return null;
-  return typeof data.joke === "string" &&
-    data.joke.trim().length > 0 &&
-    data.joke.length <= 2000
-    ? data.joke.trim()
-    : null;
+  return jokeText(data.joke);
 }
 
-export function useDadJoke(enabled = true) {
+export function useDadJoke(language: JokeLanguage) {
   return useQuery({
-    enabled,
-    queryKey: ["dad-joke"],
-    queryFn: ({ signal }) => fetchDadJoke(signal),
+    queryKey: ["dad-joke", language],
+    queryFn: ({ signal }) => fetchDadJoke(language, signal),
     staleTime: 5 * 60 * 1000,
     refetchInterval: 60 * 60 * 1000,
     refetchOnWindowFocus: false,
