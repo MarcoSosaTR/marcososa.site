@@ -4,9 +4,11 @@ import { resolve, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createDadJokeHandler } from "./dad-joke.mjs";
 import { createContentHandler } from "./content.mjs";
+import { createCrosswordHandler } from "./crossword.mjs";
 
 const publicRoot = fileURLToPath(new URL("../dist/", import.meta.url));
 const dadJoke = createDadJokeHandler({ apiKey: process.env.API_NINJAS_KEY });
+const crossword = createCrosswordHandler({ apiKey: process.env.APIVERVE_API_KEY });
 const content = createContentHandler({ file: process.env.CONTENT_FILE || undefined, password: process.env.ADMIN_PASSWORD });
 const portfolioPages = new Set(["/", "/resume", "/projects", "/case-studies", "/technical-notes", "/case-studies/microfrontends-module-federation"]);
 const mimeTypes = {
@@ -65,7 +67,8 @@ async function servePage(request, response) {
 }
 
 const server = createServer((request, response) => {
-  content(request, response, () => dadJoke(request, response, () => servePage(request, response))).catch(() => {
+  const serveExtras = () => crossword(request, response, () => dadJoke(request, response, () => servePage(request, response)));
+  content(request, response, serveExtras).catch(() => {
     if (!response.headersSent) response.writeHead(500);
     response.end();
   });

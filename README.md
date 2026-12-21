@@ -4,7 +4,7 @@ Marco Sosa’s editorial developer portfolio, built with React, TypeScript, Vite
 
 ## Run locally
 
-Use Node 22.19 or newer (Pages builds use 22.23.4) and `npm ci`. Copy `.env.example` to `.env` if you need local secrets. Keep both credentials server-side and out of Git.
+Use Node 22.19 or newer (Pages builds use 22.23.4) and `npm ci`. Copy `.env.example` to `.env` if you need local secrets. Keep all credentials server-side and out of Git.
 
 | Command | Runtime | Saved editions |
 | --- | --- | --- |
@@ -19,23 +19,24 @@ These stores are independent. Use **Export JSON** and **Import JSON** to move an
 The Git-integrated Pages project builds the SPA and automatically compiles `functions/api/[[path]].js`. Only `/api/*` invokes Functions, as specified in `public/_routes.json`. The [SPA fallback](https://developers.cloudflare.com/pages/configuration/serving-pages/) serves old portfolio URLs so React can restore the matching section or article. Keep the deployment root free of a top-level `404.html`.
 
 1. Confirm the existing project points to this repository, with production branch `main`, root at the repository root, build command `npm run build` and output directory `dist`. Use the current Pages build image and a Functions compatibility date of 2026-12-01 or newer. The local Wrangler config only supplies the local D1 binding.
-2. In the intended account, create a D1 database named `marcososa-portfolio` and apply [the initial schema](migrations/0001_gazette.sql) once. From an authenticated checkout, the commands below perform both steps. Skip creation for an existing database and check its schema before applying any SQL.
+2. In the intended account, create a D1 database named `marcososa-portfolio` and apply [the initial schema](migrations/0001_gazette.sql) followed by [the crossword migration](migrations/0002_crossword.sql). For an existing Gazette database with the initial schema, run only the last command. Apply each migration once.
 
    ```sh
    npx wrangler d1 create marcososa-portfolio
    npx wrangler d1 execute marcososa-portfolio --remote --file=migrations/0001_gazette.sql
+   npx wrangler d1 execute marcososa-portfolio --remote --file=migrations/0002_crossword.sql
    ```
 
-3. In **Workers & Pages → project → Settings → Bindings**, [bind the production D1 database](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases) as `DB`. Under **Variables and Secrets**, set a strong, unique encrypted `ADMIN_PASSWORD`. Add the optional encrypted `API_NINJAS_KEY` for English jokes. Leave previews unbound and read-only, or give them a separate database and secrets. Never share the production binding with previews.
+3. In **Workers & Pages → project → Settings → Bindings**, [bind the production D1 database](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases) as `DB`. Under **Variables and Secrets**, set a strong, unique encrypted `ADMIN_PASSWORD`. Add the optional encrypted secrets `API_NINJAS_KEY` for English jokes and `APIVERVE_API_KEY` for the daily crossword. Leave previews unbound and read-only, or give them a separate database and secrets. Never share the production binding with previews.
 4. Deploy a preview before releasing `main`. Check `/`, `/resume`, `/technical-notes`, both languages and the résumé download. With a disposable preview database, sign in at `/#admin`, publish a test edit, reload, then sign out. Check that `/api/admin/content` returns 401 after sign-out. An unconfigured editor returns 403.
 5. Once ready, push `main` to trigger the production build. Verify the custom domain, `/api/content` and editor login. Binding and secret changes require a new deployment. Deploying only the contents of `dist/` leaves the editor unavailable.
 
 ### Content, quotas and recovery
 
-The tracked starter edition is public. It matches the saved DevGazette edition at import, so no data import is needed. With an empty database, the first save creates the first D1 edition. Future deploys preserve saved edits. Each publish validates the same JSON used by the editor, checks the revision atomically and retains the latest two saved editions. A stale draft gets HTTP 409. Session digests, failed sign-ins and the daily joke use separate tables in that database.
+The tracked starter edition is public. It matches the saved DevGazette edition at import, so no data import is needed. With an empty database, the first save creates the first D1 edition. Future deploys preserve saved edits. Each publish validates the same JSON used by the editor, checks the revision atomically and retains the latest two saved editions. A stale draft gets HTTP 409. Session digests, failed sign-ins the daily joke and the crossword use separate tables in that database.
 
-- [Pages static traffic](https://developers.cloudflare.com/pages/functions/pricing/) is unlimited when it bypasses Functions. [Workers Free](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests daily across the account and 10 ms CPU per invocation. An English visit normally makes two API requests, one for content and one for the joke. Tab focus, hourly joke refreshes and editing also consume requests.
-- [D1 Free](https://developers.cloudflare.com/d1/platform/pricing/) includes 5 million rows read and 100,000 rows written daily. Ordinary page views read at most one edition and one cached joke. The editor caps the serialized document at 1,999,000 bytes to leave room for metadata within the [D1 row limit](https://developers.cloudflare.com/d1/platform/limits/). Keep images in static assets.
+- [Pages static traffic](https://developers.cloudflare.com/pages/functions/pricing/) is unlimited when it bypasses Functions. [Workers Free](https://developers.cloudflare.com/workers/platform/limits/) allows 100,000 requests daily across the account and 10 ms CPU per invocation. An English visit normally makes two API requests, one for content and one for the joke. Scrolling near the Gazette adds a crossword request. Tab focus, hourly joke refreshes and editing also consume requests.
+- [D1 Free](https://developers.cloudflare.com/d1/platform/pricing/) includes 5 million rows read and 100,000 rows written daily. Ordinary page views read at most one edition, one cached joke and one cached puzzle. The editor caps the serialized document at 1,999,000 bytes to leave room for metadata within the [D1 row limit](https://developers.cloudflare.com/d1/platform/limits/). Keep images in static assets.
 - Without a database, the site shows the bundled edition and locks editing. If the API is unavailable on first load, the browser can display that same public snapshot, which may be older than published edits. Never put private information in the starter JSON.
 - **Content recovery** — Keep private exports before significant changes. Import a saved export and publish to restore it. If needed, retrieve the previous JSON from D1 with `SELECT document FROM editions ORDER BY id DESC LIMIT 1 OFFSET 1`. Before two saves exist, the original edition is in Git.
 - **Code rollback** — Restore the previous Pages deployment for immediate recovery. The original portfolio is preserved on `legacy-portfolio` at `965557a`. To restore that code in Git, start with a clean `main`, run `git restore --source=legacy-portfolio --staged --worktree -- :/`, review the change and commit it. This leaves D1 intact.
@@ -47,6 +48,12 @@ Choose **EN** or **ES** in the header, a linked article, or the editor. English 
 In `/#admin`, open **Spanish translations** and select the masthead or a section. Edit the Spanish fields and click **Save & publish**. Custom translations are stored in the profile or section's `es` map in the server JSON and included in exports. Identical source text within one section shares a translation. If you change the original wording, review its translation again. Untranslated text appears in the original language.
 
 `react-i18next` uses `src/locales/ui.es.json` for the interface and `src/locales/content.es.json` for the initial portfolio copy. Spanish uses a local programming joke. External demo data, code samples, and URLs are preserved as supplied.
+
+## The Daily Crossword
+
+Visit `/#gazette` to play beside the lead satire. The puzzle moves below the story on smaller screens. Pick a cell or open **All clues**. Type to advance, use the arrow keys to move and press Space or tap the same crossing twice to switch direction. Enter and Shift+Enter cycle through clues. **Check** marks errors and **Reveal letter** fills the selected square. This browser remembers the current grid and letters. The controls follow EN/ES while the clues and answers are in English.
+
+Set `APIVERVE_API_KEY` in the private local `.env` and restart Vite. The server requests a 15×15 crossword at medium difficulty from APIVerve with `theme=random`. The browser loads it through `/api/crossword`. Each Node process caches the puzzle until the UTC date changes. Pages shares the grid through D1 by date and theme. Failures are retried after an hour on the next request. Missing credentials, unavailable storage, malformed responses and network errors select a fixed 9×9 mini puzzle with mixed topics. No external HTML is rendered.
 
 ## Dad Joke of today
 

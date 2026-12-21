@@ -1,0 +1,60 @@
+import { test, expect } from '@playwright/test';
+import { buildPuzzle } from '../shared/crossword.mjs';
+
+test('the crossword shares crossing letters, checks answers and remembers progress', async ({ page }) => {
+  const puzzle = buildPuzzle(['MAP............', '.R.............', '.T.............', ...Array(12).fill('.'.repeat(15))],
+    new Map([['MAP', 'A guide to the roads'], ['ART', 'What a gallery displays']]));
+  await page.route('**/api/crossword', route => route.fulfill({ json: { puzzle } }));
+  await page.goto('/#gazette');
+  const panel = page.getByRole('complementary', { name: 'Crossword' });
+  const cells = panel.locator('input');
+  await expect(panel.getByRole('heading')).toHaveText('The Daily Crossword');
+  await expect(panel.locator('.newspaper-kicker')).toHaveText('Random theme · Medium');
+  await expect(cells).toHaveCount(5);
+  expect((await panel.boundingBox())!.x).toBeGreaterThan((await page.locator('.newspaper-story').boundingBox())!.x);
+  await cells.first().click();
+  await page.keyboard.type('xap');
+  await panel.getByRole('button', { name: 'Check' }).click();
+  await expect(cells.first()).toHaveAttribute('aria-invalid', 'true');
+  await cells.first().click();
+  await panel.getByRole('button', { name: 'Reveal letter' }).click();
+  await expect(cells.first()).toHaveValue('M');
+  await expect(cells.nth(1)).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(panel.locator('.crossword-clue')).toContainText('What a gallery displays');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.type('rt');
+  await expect(panel.getByRole('status')).toContainText('Solved!');
+  await page.reload();
+  await expect(panel.getByRole('status')).toContainText('Solved!');
+  page.once('dialog', dialog => dialog.accept());
+  await panel.getByRole('button', { name: 'Clear' }).click();
+  await expect(cells.first()).toHaveValue('');
+  await panel.getByRole('button', { name: 'Next clue' }).click();
+  await expect(panel.locator('.crossword-clue')).toContainText('What a gallery displays');
+  await panel.getByRole('button', { name: 'Previous clue' }).click();
+  await expect(panel.locator('.crossword-clue')).toContainText('A guide to the roads');
+  await page.getByRole('button', { name: 'Español' }).click();
+  await expect(page.locator('.crossword .newspaper-kicker')).toHaveText('Tema aleatorio en inglés · Intermedio');
+});
+
+test('mobile readers can play the local mini offline and switch languages mid-puzzle', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 });
+  await page.route('**/api/crossword', route => route.abort());
+  await page.goto('/#gazette');
+  const panel = page.locator('.crossword');
+  await expect(panel.getByRole('heading')).toHaveText('The Mini Crossword');
+  await expect(panel.locator('.newspaper-kicker')).toHaveText('Mixed topics · Mini');
+  const story = (await page.locator('.newspaper-story').boundingBox())!;
+  expect((await panel.boundingBox())!.y).toBeGreaterThanOrEqual(story.y + story.height);
+  await panel.locator('input').first().fill('h');
+  await panel.locator('summary').click();
+  await panel.getByRole('button', { name: /A place to check in/ }).click();
+  await expect(panel.locator('.crossword-clue')).toContainText('1 Down');
+  await page.getByRole('button', { name: 'Español' }).click();
+  await expect(panel.getByRole('heading', { level: 3 })).toHaveText('El minicrucigrama');
+  await expect(panel.locator('.newspaper-kicker')).toHaveText('Temas variados en inglés · Mini');
+  await expect(panel.locator('input').first()).toHaveValue('H');
+  await expect(panel.locator('.crossword-clue')).toContainText('1 Vertical');
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(360);
+});

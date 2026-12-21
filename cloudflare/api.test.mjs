@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { unstable_splitSqlQuery as splitSql } from 'wrangler';
+import { randomCrossword } from '../tests/fixtures/crossword.mjs';
 
 const origin = 'https://www.marcososa.site';
 const password = 'pages-test-only';
-const migration = await readFile('migrations/0001_gazette.sql', 'utf8');
+const migration = await readFile('migrations/0001_gazette.sql', 'utf8') + '\n' +
+  await readFile('migrations/0002_crossword.sql', 'utf8');
 const contents = await readFile('.wrangler/test/index.js', 'utf8');
 
 async function setup(t, { database = true, secret = password, outboundService } = {}) {
@@ -14,6 +16,7 @@ async function setup(t, { database = true, secret = password, outboundService } 
   if (database) env.DB = { type: 'd1', id: 'DB' };
   if (secret) env.ADMIN_PASSWORD = { type: 'text', value: secret };
   if (outboundService) env.API_NINJAS_KEY = { type: 'text', value: 'test-key' };
+  if (outboundService) env.APIVERVE_API_KEY = { type: 'text', value: 'crossword-test-key' };
   const worker = new Miniflare({
     workers: [{
       config: {
@@ -50,6 +53,27 @@ test('an unbound preview serves the public seed and cannot accept edits', async 
   assert.equal((await request('admin/session', 'POST', { password })).status, 403);
   assert.equal((await request('content', 'PUT', {})).status, 403);
   assert.deepEqual(await (await request('dad-joke')).json(), { joke: null });
+  assert.deepEqual(await (await request('crossword')).json(), { puzzle: null });
+});
+
+test('the random crossword replaces a date-only cache entry and is shared between readers', async t => {
+  let calls = 0;
+  const { db, request } = await setup(t, {
+    outboundService(req) {
+      calls++;
+      assert.equal(req.headers.get('x-api-key'), 'crossword-test-key');
+      assert.equal(new URL(req.url).searchParams.get('theme'), 'random');
+      return Response.json(randomCrossword());
+    },
+  });
+  await db.prepare('INSERT INTO daily_crossword (id, day, puzzle, retry_at) VALUES (1, ?, ?, 0)')
+    .bind(new Date().toISOString().slice(0, 10), JSON.stringify({ entries: [{ clue: 'Old theme' }] })).run();
+  const body = await (await request('crossword?theme=sports')).json();
+  assert.equal(body.puzzle.entries[0].clue, 'A guide to the roads');
+  assert.ok(!JSON.stringify(body).includes('crossword-test-key'));
+  assert.deepEqual(await (await request('crossword')).json(), body);
+  assert.equal((await request('crossword', 'POST')).status, 405);
+  assert.equal(calls, 1);
 });
 
 test('D1 guards sessions, logout, expiry, same-origin access and failed sign-ins', async t => {

@@ -8,6 +8,7 @@ import { ProjectCard, ReportCard, TechnicalNoteCard } from './ArticleCards';
 import { SectionHeading } from './Editorial';
 import { Introduction } from './Introduction';
 import { ContactSection } from './ContactSection';
+import { Crossword } from './Crossword';
 
 function Collection({ section, number, onOpen }: { section: CollectionSection; number: string; onOpen: ArticleOpener }) {
   const { t } = useTranslation();
@@ -24,7 +25,12 @@ function Collection({ section, number, onOpen }: { section: CollectionSection; n
       {filters.map((label, index) => <button key={index} aria-pressed={currentFilter === index} onClick={() => setFilter(index)}>{label}</button>)}
     </div>}
     <div className={`${type === 'gazette' ? 'gazette-grid' : type === 'projects' ? 'project-grid' : type === 'reports' ? 'report-grid' : 'notes-grid'} grid ${type === 'gazette' ? 'grid-cols-1' : type === 'notes' ? 'grid-cols-3' : 'grid-cols-2'} gap-6.5 mb-8 mobile:grid-cols-1`} aria-live={type === 'notes' ? 'polite' : undefined}>
-      {items.map((item, index) => type === 'projects' || type === 'gazette' ? <ProjectCard key={index} project={item} index={index} onOpen={onOpen} />
+      {items.map((item, index) => type === 'gazette' && section.id === 'gazette' && index === 0 ?
+        <div className="gazette-feature" key={index}>
+          <ProjectCard project={item} index={index} onOpen={onOpen} />
+          <Crossword />
+        </div>
+        : type === 'projects' || type === 'gazette' ? <ProjectCard key={index} project={item} index={index} onOpen={onOpen} />
         : type === 'reports' ? <ReportCard key={index} report={item} index={index} onOpen={onOpen} />
           : (currentFilter === 0 || item.tags.includes(filters[currentFilter])) && <TechnicalNoteCard key={index} note={item} number={index + 1} onOpen={onOpen} />)}
     </div>

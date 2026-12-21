@@ -2,11 +2,16 @@ import { authorize } from '../../cloudflare/admin.mjs';
 import { publish, readEdition } from '../../cloudflare/content.mjs';
 import { json, RequestError } from '../../cloudflare/http.mjs';
 import { dailyJoke } from '../../cloudflare/joke.mjs';
+import { dailyCrossword } from '../../cloudflare/crossword.mjs';
 
 export async function onRequest({ request, env }) {
   const path = new URL(request.url).pathname;
   const { method } = request;
   try {
+    if (path === '/api/crossword') {
+      if (method !== 'GET') return json(405, { error: 'Method not allowed' }, { Allow: 'GET' });
+      return json(200, { puzzle: await dailyCrossword(env) });
+    }
     if (path === '/api/dad-joke' && method === 'GET') return json(200, { joke: await dailyJoke(env) });
     if (path === '/api/content' && method === 'GET') return await readEdition(env.DB, false);
     if (!['/api/admin/session', '/api/admin/content', '/api/content', '/api/dad-joke'].includes(path)) {

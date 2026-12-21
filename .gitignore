@@ -15,7 +15,7 @@ playwright-report
 artifacts
 dist
 dist-ssr
-data/
+/data/
 *.local
 .env
 .env.*
